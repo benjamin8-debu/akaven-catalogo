@@ -1,0 +1,64 @@
+/* akaven.scss · Estilo AKAVEN: efecto de inicio y menú lateral */
+
+/* ---------- Efecto de inicio (pantalla completa) ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 100000;
+  width: 100vw; height: 100vh; height: 100dvh;   /* dvh: alto real del celular */
+  background: #1551A9; overflow: hidden; transition: opacity .5s ease;
+}
+.splash.salir { opacity: 0; pointer-events: none; }
+.splash .capa { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); }
+.splash .capa.activo { animation: ola .65s ease-out forwards; }
+.splash .capa.azul     { background: radial-gradient(circle at 50% 45%, #1E63C6 0%, #1551A9 55%, #0F3F86 100%); }
+.splash .capa.amarillo { background: radial-gradient(circle at 50% 45%, #FFE35E 0%, #FBD739 55%, #E9BF1C 100%); }
+.splash .capa.verde    { background: radial-gradient(circle at 50% 45%, #A2D45C 0%, #8CC343 55%, #74A92F 100%); }
+
+.splash-centro {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 28px;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.splash-logo {
+  width: min(78vw, 420px); height: auto; overflow: visible;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.18));
+  animation: entra .7s cubic-bezier(.2,1.4,.4,1) both, latido 3.2s ease-out forwards;
+}
+.splash-logo .lineas, .splash-logo .cesta, .splash-logo .asa,
+.splash-logo .ruedas, .splash-logo .texto { transition: fill .45s ease, stroke .45s ease; }
+.splash-logo .lineas { animation: velocidad .8s ease-in-out infinite alternate; }
+
+/* Colores del logo según el fondo */
+.splash-logo.azul     .lineas, .splash-logo.azul .cesta     { fill: #FBD739; }
+.splash-logo.azul     .asa,    .splash-logo.azul .cesta     { stroke: #FBD739; }
+.splash-logo.azul     .ruedas { fill: #8CC343; }
+.splash-logo.azul     .texto  { fill: #1551A9; }
+.splash-logo.amarillo .lineas, .splash-logo.amarillo .cesta { fill: #1551A9; }
+.splash-logo.amarillo .asa,    .splash-logo.amarillo .cesta { stroke: #1551A9; }
+.splash-logo.amarillo .ruedas { fill: #8CC343; }
+.splash-logo.amarillo .texto  { fill: #FBD739; }
+.splash-logo.verde    .lineas, .splash-logo.verde .cesta    { fill: #FBD739; }
+.splash-logo.verde    .asa,    .splash-logo.verde .cesta    { stroke: #FBD739; }
+.splash-logo.verde    .ruedas { fill: #1551A9; }
+.splash-logo.verde    .texto  { fill: #1551A9; }
+
+/* Barrita de carga */
+.splash-carga { width: 120px; height: 5px; border-radius: 5px; background: rgba(255,255,255,.35); overflow: hidden; }
+.splash-carga span { display: block; height: 100%; width: 0; border-radius: 5px; background: #fff; animation: carga 3.2s ease-in-out forwards; }
+
+@keyframes ola { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(150% at 50% 50%); } }
+@keyframes entra { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes latido { 0% { scale: .95; } 100% { scale: 1.08; } }
+@keyframes velocidad { from { transform: translateX(0); } to { transform: translateX(-14px); } }
+@keyframes carga { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .splash *, .splash { animation-duration: .01s !important; } }
+
+/* ---------- Menú lateral  ---------- */
+.menu-cabecera { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.menu-cabecera img { width: 52px; height: 52px; border-radius: 50%; border: 3px solid #FCD739; object-fit: cover; }
+.menu-cabecera b { display: block; font-size: 20px; letter-spacing: .5px; }
+.menu-cabecera small { display: block; font-size: 12px; opacity: .85; }
+.menu-akaven ion-list-header { font-weight: 800; color: #1551A9; }
+.menu-akaven ion-item { --border-radius: 14px; margin: 2px 8px; }
+.menu-akaven ion-item.seleccionado { --background: rgba(21, 81, 169, .12); --color: #1551A9; font-weight: 700; }
+.menu-akaven ion-item.seleccionado ion-icon { color: #1551A9; }
+.boton-menu { color: #0d2f63; --padding-start: 0; --padding-end: 0; margin-right: -4px; }

@@ -1,0 +1,32 @@
+/*
+ * src/global.scss · Estilos globales
+ * ---------------------------------------------------------------
+ * Aquí se importan los CSS que Ionic necesita para que sus componentes
+ * se vean bien. Es como el "uniforme" base de toda la app.
+ */
+
+/* Obligatorios: sin ellos los componentes Ionic se ven rotos */
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+
+/* Opcionales: clases utilitarias como ion-padding, ion-text-center, ion-margin-top */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+@import "@ionic/angular/css/display.css";
+
+/* Estilo AKAVEN (efecto de inicio y menú) */
+@import "./theme/akaven.scss";
+
+/* Estilos propios reutilizables */
+.tarjeta-pop {
+  border-radius: 18px;               /* esquinas bien redondeadas: estilo "sticker" */
+  box-shadow: 0 6px 18px rgba(21, 81, 169, 0.12);
+}
+
+/* Precio grande en el detalle */
+ion-card-content p.precio { font-size: 30px; font-weight: 800; color: var(--ion-color-primary); margin-bottom: 8px; }

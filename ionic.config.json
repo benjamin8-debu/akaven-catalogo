@@ -1,0 +1,5 @@
+{
+  "name": "micatalogo",
+  "integrations": { "capacitor": {} },
+  "type": "angular-standalone"
+}
