@@ -135,7 +135,7 @@ export class CatalogoPage implements OnInit {
           handler: () => { this.orden.set(o); this.cargar(); },
         })),
         // RETO 3: desde el mismo menú de ordenar se abre el filtro de precio
-        { text: '💲 Precio máximo…', handler: () => { this.filtroAbierto.set(true); } },
+        { text: 'Precio máximo…', handler: () => { this.filtroAbierto.set(true); } },
         { text: 'Cancelar', role: 'cancel' },
       ],
     });
@@ -158,7 +158,7 @@ export class CatalogoPage implements OnInit {
   /** RETO 1 · Recibe el aviso (output) del corazón de la tarjeta */
   async alFavorito(p: ProductoResumen): Promise<void> {
     const agregado = this.favoritos.alternar(p);
-    (await this.toast.create({ message: agregado ? '❤️ Agregado a favoritos' : 'Quitado de favoritos', duration: 1000, position: 'top' })).present();
+    (await this.toast.create({ message: agregado ? 'Agregado a favoritos' : 'Quitado de favoritos', duration: 1000, position: 'top' })).present();
   }
 
   /** "home-decoration" → "Home decoration" */
