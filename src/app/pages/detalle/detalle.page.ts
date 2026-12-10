@@ -22,6 +22,7 @@ import {
 import { addIcons } from 'ionicons';
 import { ellipsisVertical, shareSocial, pricetag, search, cart, add, remove, cube, shieldCheckmark, returnDownBack, resize, cloudOfflineOutline } from 'ionicons/icons';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { Share } from '@capacitor/share';
 import { ProductosApiService } from '../../services/productos-api.service';
 import { CarritoService, precioFinal } from '../../services/carrito.service';
 import { Producto } from '../../models/producto.model';
@@ -87,11 +88,18 @@ export class DetallePage implements OnInit {
   }
 
   // ---------- Acciones del POPOVER ----------
+  /**
+   * RETO 4 · Compartir NATIVO con @capacitor/share.
+   * En el celular abre la hoja "Compartir" de Android (WhatsApp, Gmail…).
+   * Si el dispositivo no puede compartir (algunos navegadores de PC), copia el texto.
+   */
   async compartir(): Promise<void> {
     const p = this.producto()!;
     const texto = `${p.title} a solo $${this.precio()} en Akaven Catálogo`;
-    if (navigator.share) await navigator.share({ title: p.title, text: texto }).catch(() => {});
-    else {
+    const { value: puede } = await Share.canShare();
+    if (puede) {
+      await Share.share({ title: p.title, text: texto, dialogTitle: 'Compartir producto' }).catch(() => {});  // cancelar no es error
+    } else {
       await navigator.clipboard?.writeText(texto);
       (await this.toast.create({ message: 'Texto copiado para compartir', duration: 1200 })).present();
     }

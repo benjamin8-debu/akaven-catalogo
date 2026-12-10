@@ -20,6 +20,7 @@
               <ion-item [routerLink]="p.url" routerDirection="root" routerLinkActive="seleccionado" [detail]="false">
                 <ion-icon slot="start" [name]="p.icono"></ion-icon>
                 <ion-label>{{ p.titulo }}</ion-label>
+                @if (p.url === '/favoritos' && favoritos.cantidad() > 0) { <ion-badge slot="end" color="danger">{{ favoritos.cantidad() }}</ion-badge> }
               </ion-item>
             </ion-menu-toggle>
           }

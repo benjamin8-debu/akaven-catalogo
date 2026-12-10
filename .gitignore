@@ -17,3 +17,6 @@ Thumbs.db
 *.jks
 .env
 *.pdf
+
+# Clave privada de REST Countries (reto 5): nunca se sube
+src/app/core/api.secret.ts

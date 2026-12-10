@@ -8,6 +8,11 @@
     @if (producto().discountPercentage >= 10) {
       <ion-badge color="danger" class="oferta">-{{ producto().discountPercentage.toFixed(0) }}%</ion-badge>
     }
+    <!-- RETO 1 · Corazón de favoritos -->
+    <button class="corazon" [class.activo]="esFavorito()" (click)="alTocarCorazon($event)"
+            [attr.aria-label]="esFavorito() ? 'Quitar de favoritos' : 'Agregar a favoritos'">
+      <ion-icon [name]="esFavorito() ? 'heart' : 'heart-outline'"></ion-icon>
+    </button>
   </div>
   <ion-card-content>
     <h3>{{ producto().title }}</h3>

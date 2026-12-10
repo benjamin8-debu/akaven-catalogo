@@ -14,7 +14,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { API_URL, TAMANO_PAGINA } from '../core/api.config';
-import { Categoria, Orden, Producto, RespuestaProductos } from '../models/producto.model';
+import { Categoria, Orden, Producto, ProductoResumen, RespuestaProductos } from '../models/producto.model';
 
 /** Campos que pedimos en las listas: menos datos = carga más rápida */
 const CAMPOS_LISTA = 'id,title,price,discountPercentage,rating,thumbnail,category,stock';
@@ -49,6 +49,19 @@ export class ProductosApiService {
   buscar(texto: string, pagina = 0): Promise<RespuestaProductos> {
     const params = this.parametros(pagina, 'relevancia').set('q', texto);
     return firstValueFrom(this.http.get<RespuestaProductos>(`${API_URL}/products/search`, { params }));
+  }
+
+  /**
+   * RETO 2 · GET /products?limit=0 · productos con descuento de 15 % o más.
+   * DummyJSON no filtra por descuento, así que pedimos TODOS (limit=0 = sin límite,
+   * solo los campos de la tarjeta) y filtramos aquí, del mayor al menor descuento.
+   */
+  async ofertas(minimo = 15): Promise<ProductoResumen[]> {
+    const params = new HttpParams().set('limit', 0).set('select', CAMPOS_LISTA);
+    const r = await firstValueFrom(this.http.get<RespuestaProductos>(`${API_URL}/products`, { params }));
+    return r.products
+      .filter((p) => p.discountPercentage >= minimo)
+      .sort((a, b) => b.discountPercentage - a.discountPercentage);
   }
 
   /** GET /products/:id · un producto completo */

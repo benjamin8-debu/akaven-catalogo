@@ -1,0 +1,51 @@
+<!-- ofertas.page.html · RETO 2 -->
+<ion-header>
+  <ion-toolbar color="secondary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Ofertas</ion-title>
+    <app-boton-carrito slot="end" />
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)"><ion-refresher-content></ion-refresher-content></ion-refresher>
+
+  <div class="barra">
+    <ion-note>{{ cargando() ? 'Buscando ofertas…' : productos().length + ' productos con 15 % o más de descuento' }}</ion-note>
+  </div>
+
+  @if (error()) {
+    <div class="estado">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <p>No pudimos traer las ofertas. Revisa tu internet.</p>
+      <ion-button (click)="cargar()"><ion-icon slot="start" name="refresh"></ion-icon>Reintentar</ion-button>
+    </div>
+  } @else {
+    <ion-grid>
+      <ion-row>
+        @if (cargando()) {
+          @for (e of esqueletos; track $index) {
+            <ion-col size="6" size-md="4" size-lg="3">
+              <ion-card class="esqueleto">
+                <ion-skeleton-text [animated]="true" class="foto-esq"></ion-skeleton-text>
+                <ion-card-content>
+                  <ion-skeleton-text [animated]="true" style="width: 90%"></ion-skeleton-text>
+                  <ion-skeleton-text [animated]="true" style="width: 50%"></ion-skeleton-text>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          }
+        } @else {
+          @for (p of productos(); track p.id) {
+            <ion-col size="6" size-md="4" size-lg="3">
+              <app-tarjeta-producto [producto]="p" (agregar)="alAgregar($event)"
+                                    [esFavorito]="favoritos.es(p.id)" (favorito)="alFavorito($event)" />
+            </ion-col>
+          } @empty {
+            <ion-col size="12"><div class="estado"><ion-icon name="flame"></ion-icon><p>Hoy no hay ofertas de 15 % o más.</p></div></ion-col>
+          }
+        }
+      </ion-row>
+    </ion-grid>
+  }
+</ion-content>

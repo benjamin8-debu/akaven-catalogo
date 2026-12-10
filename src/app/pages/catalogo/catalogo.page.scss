@@ -4,3 +4,5 @@ ion-col { padding: 6px; }
 .foto-esq { width: 100%; aspect-ratio: 1 / 1; height: auto; margin: 0; }
 .estado { text-align: center; padding: 50px 24px; color: var(--ion-color-medium); }
 .estado ion-icon { font-size: 64px; }
+.filtro-titulo { margin: 6px 0 0; font-weight: 800; }
+.filtro-valor { margin: 2px 0 0; font-size: 22px; font-weight: 800; color: var(--ion-color-primary); }

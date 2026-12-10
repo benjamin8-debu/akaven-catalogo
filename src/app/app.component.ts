@@ -22,10 +22,11 @@ import {
   IonItem, IonIcon, IonLabel, IonNote, IonSkeletonText, IonRouterOutlet, IonBadge,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { grid, search, informationCircle, pricetag, cart, alertCircle } from 'ionicons/icons';
+import { grid, search, informationCircle, pricetag, cart, alertCircle, flame, heart, earth } from 'ionicons/icons';
 import { ProductosApiService } from './services/productos-api.service';
 import { CarritoService } from './services/carrito.service';
 import { CarritoModalService } from './services/carrito-modal.service';
+import { FavoritosService } from './services/favoritos.service';
 import { Categoria } from './models/producto.model';
 import { SplashComponent } from './components/splash/splash.component';
 
@@ -40,11 +41,15 @@ export class AppComponent {
   private api = inject(ProductosApiService);
   carrito = inject(CarritoService);
   modalCarrito = inject(CarritoModalService);
+  favoritos = inject(FavoritosService);
 
   /** Opciones fijas del menú */
   paginas = [
     { titulo: 'Catálogo', url: '/catalogo', icono: 'grid' },
     { titulo: 'Buscar', url: '/buscar', icono: 'search' },
+    { titulo: 'Ofertas', url: '/ofertas', icono: 'flame' },          // reto 2
+    { titulo: 'Favoritos', url: '/favoritos', icono: 'heart' },      // reto 1
+    { titulo: 'Países', url: '/paises', icono: 'earth' },            // reto 5
     { titulo: 'Acerca de', url: '/acerca', icono: 'information-circle' },
   ];
 
@@ -53,8 +58,9 @@ export class AppComponent {
   errorCategorias = signal(false);
 
   constructor() {
-    addIcons({ grid, search, informationCircle, pricetag, cart, alertCircle });
+    addIcons({ grid, search, informationCircle, pricetag, cart, alertCircle, flame, heart, earth });
     this.carrito.cargar();
+    this.favoritos.cargar();
     this.cargarCategorias();
   }
 

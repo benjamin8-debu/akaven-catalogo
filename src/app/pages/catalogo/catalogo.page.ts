@@ -9,18 +9,23 @@
  *  La MISMA página sirve para:
  *    /catalogo               → todos los productos
  *    /categoria/smartphones  → solo una categoría (llega "slug" como input)
+ *
+ *  RETO 1 · Corazón de favoritos en cada tarjeta.
+ *  RETO 3 · Filtro por precio máximo con ion-range (desde el menú de ordenar).
  * =====================================================================
  */
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import {
   IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonGrid, IonRow, IonCol, IonInfiniteScroll,
   IonInfiniteScrollContent, IonRefresher, IonRefresherContent, IonSkeletonText, IonCard, IonCardContent, IonButton, IonIcon,
-  IonChip, IonLabel, IonNote, ActionSheetController, ToastController, InfiniteScrollCustomEvent, RefresherCustomEvent,
+  IonChip, IonLabel, IonNote, IonModal, IonRange, ActionSheetController, ToastController, InfiniteScrollCustomEvent, RefresherCustomEvent,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { swapVertical, cloudOfflineOutline, refresh } from 'ionicons/icons';
+import { swapVertical, cloudOfflineOutline, refresh, cash, closeCircle } from 'ionicons/icons';
+import { CurrencyPipe } from '@angular/common';
 import { ProductosApiService } from '../../services/productos-api.service';
-import { CarritoService } from '../../services/carrito.service';
+import { CarritoService, precioFinal } from '../../services/carrito.service';
+import { FavoritosService } from '../../services/favoritos.service';
 import { Orden, ProductoResumen, RespuestaProductos } from '../../models/producto.model';
 import { TarjetaProductoComponent } from '../../components/tarjeta-producto/tarjeta-producto.component';
 import { BotonCarritoComponent } from '../../components/boton-carrito/boton-carrito.component';
@@ -35,13 +40,15 @@ const NOMBRES_ORDEN: Record<Orden, string> = {
   styleUrls: ['./catalogo.page.scss'],
   imports: [IonHeader, IonToolbar, IonButtons, IonMenuButton, IonTitle, IonContent, IonGrid, IonRow, IonCol,
     IonInfiniteScroll, IonInfiniteScrollContent, IonRefresher, IonRefresherContent, IonSkeletonText, IonCard,
-    IonCardContent, IonButton, IonIcon, IonChip, IonLabel, IonNote, TarjetaProductoComponent, BotonCarritoComponent],
+    IonCardContent, IonButton, IonIcon, IonChip, IonLabel, IonNote, IonModal, IonRange, CurrencyPipe,
+    TarjetaProductoComponent, BotonCarritoComponent],
 })
 export class CatalogoPage implements OnInit {
   private api = inject(ProductosApiService);
   private carrito = inject(CarritoService);
   private hojaAcciones = inject(ActionSheetController);
   private toast = inject(ToastController);
+  favoritos = inject(FavoritosService);
 
   /** Route param: /categoria/:slug (si no viene, es el catálogo completo) */
   slug = input<string>();
@@ -60,7 +67,19 @@ export class CatalogoPage implements OnInit {
   nombreOrden = computed(() => NOMBRES_ORDEN[this.orden()]);
   esqueletos = Array.from({ length: 6 });
 
-  constructor() { addIcons({ swapVertical, cloudOfflineOutline, refresh }); }
+  // ---------------- RETO 3 · Filtro por precio ----------------
+  /** Precio máximo elegido (null = sin filtro) */
+  precioMax = signal<number | null>(null);
+  filtroAbierto = signal(false);
+  /** Tope del ion-range: el producto más caro cargado, redondeado hacia arriba a 100 */
+  precioTope = computed(() => Math.max(100, Math.ceil(Math.max(0, ...this.productos().map((p) => precioFinal(p))) / 100) * 100));
+  /** Lo que se dibuja: los productos cargados que cumplen el filtro */
+  visibles = computed(() => {
+    const max = this.precioMax();
+    return max === null ? this.productos() : this.productos().filter((p) => precioFinal(p) <= max);
+  });
+
+  constructor() { addIcons({ swapVertical, cloudOfflineOutline, refresh, cash, closeCircle }); }
 
   ngOnInit(): void { this.cargar(); }
 
@@ -115,6 +134,8 @@ export class CatalogoPage implements OnInit {
           text: (o === this.orden() ? '✓ ' : '') + NOMBRES_ORDEN[o],
           handler: () => { this.orden.set(o); this.cargar(); },
         })),
+        // RETO 3: desde el mismo menú de ordenar se abre el filtro de precio
+        { text: '💲 Precio máximo…', handler: () => { this.filtroAbierto.set(true); } },
         { text: 'Cancelar', role: 'cancel' },
       ],
     });
@@ -125,6 +146,19 @@ export class CatalogoPage implements OnInit {
   async alAgregar(p: ProductoResumen): Promise<void> {
     this.carrito.agregar(p);
     (await this.toast.create({ message: `🛒 "${p.title}" agregado`, duration: 1200, position: 'top' })).present();
+  }
+
+  /** RETO 3 · (ionChange) del ion-range */
+  cambiarPrecio(evento: CustomEvent): void {
+    const valor = Number(evento.detail.value);
+    this.precioMax.set(valor >= this.precioTope() ? null : valor);   // al tope = sin filtro
+  }
+  quitarFiltro(): void { this.precioMax.set(null); }
+
+  /** RETO 1 · Recibe el aviso (output) del corazón de la tarjeta */
+  async alFavorito(p: ProductoResumen): Promise<void> {
+    const agregado = this.favoritos.alternar(p);
+    (await this.toast.create({ message: agregado ? '❤️ Agregado a favoritos' : 'Quitado de favoritos', duration: 1000, position: 'top' })).present();
   }
 
   /** "home-decoration" → "Home decoration" */

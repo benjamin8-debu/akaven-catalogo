@@ -1,0 +1,59 @@
+<!-- paises.page.html · RETO 5 -->
+<ion-header>
+  <ion-toolbar color="secondary">
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
+    <ion-title>Países</ion-title>
+    <app-boton-carrito slot="end" />
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar placeholder="Busca un país: peru, japan, brasil…" [value]="texto()" [debounce]="400"
+                   (ionInput)="alEscribir($event)" [animated]="true"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (error(); as mensaje) {
+    <div class="estado">
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <p>{{ mensaje }}</p>
+      <ion-button (click)="cargar()"><ion-icon slot="start" name="refresh"></ion-icon>Reintentar</ion-button>
+    </div>
+  } @else if (cargando() && !hayResultados()) {
+    <ion-list>
+      @for (e of esqueletos; track $index) {
+        <ion-item>
+          <ion-thumbnail slot="start"><ion-skeleton-text [animated]="true"></ion-skeleton-text></ion-thumbnail>
+          <ion-label>
+            <h2><ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text></h2>
+            <p><ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text></p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  } @else {
+    <ion-list>
+      <ion-list-header><ion-label>{{ total() }} {{ texto() ? 'resultados para "' + texto() + '"' : 'países' }}</ion-label></ion-list-header>
+      @for (p of paises(); track p.codes?.alpha_3 ?? p.names.common) {
+        <ion-item [href]="p.links?.google_maps" target="_blank" [detail]="!!p.links?.google_maps">
+          <ion-thumbnail slot="start">
+            @if (p.flag?.url_png) { <img [src]="p.flag!.url_png" [alt]="'Bandera de ' + p.names.common" loading="lazy" /> }
+          </ion-thumbnail>
+          <ion-label>
+            <h2>{{ p.flag?.emoji }} {{ p.names.common }}</h2>
+            <p>Capital: {{ capital(p) }}</p>
+            <p>{{ p.region }}{{ p.subregion ? ' · ' + p.subregion : '' }}</p>
+          </ion-label>
+          @if (p.population) {
+            <ion-note slot="end" color="primary"><b>{{ p.population | number }}</b><br />hab.</ion-note>
+          }
+        </ion-item>
+      } @empty {
+        <div class="estado"><ion-icon name="earth"></ion-icon><p>No encontramos "{{ texto() }}". La API está en inglés: prueba "peru" o "spain".</p></div>
+      }
+    </ion-list>
+
+    <ion-infinite-scroll (ionInfinite)="cargarMas($event)" [disabled]="cargando() || !hayMas()">
+      <ion-infinite-scroll-content loadingText="Cargando más países…"></ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  }
+</ion-content>
